@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pulso">
+<title>Pulso · Status dos Projetos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232A78D6'/%3E%3Cpath d='M5 17h5l3-7 5 13 3-6h6' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="../config.js"></script>
+<style>
+:root{
+  --bg:#F2F3F5; --panel:#FFFFFF; --panel-2:#F7F8FA; --ink:#15171C; --ink-2:#4A505B; --ink-3:#7A818D; --line:#E3E5E9; --line-2:#ECEEF1;
+  --brand:#2A78D6; --ok:#1E9E4A; --warn:#E39B00; --bad:#D93025; --idle:#8D96A3; --off:#C3C8D0;
+  --ok-bg:#E8F6ED; --warn-bg:#FFF5DE; --bad-bg:#FDECEA; --idle-bg:#EEF0F3;
+  --r:16px; --shadow:0 1px 2px rgba(16,20,28,.05),0 6px 18px -10px rgba(16,20,28,.18);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111214; --panel:#1B1C1F; --panel-2:#222327; --ink:#F2F3F5; --ink-2:#BEC3CB; --ink-3:#8C929C; --line:#2C2E33; --line-2:#26282C;
+  --brand:#5A9BEA; --ok:#4CC273; --warn:#F2B53A; --bad:#F2766B; --idle:#8D96A3; --off:#4A4E55;
+  --ok-bg:rgba(76,194,115,.14); --warn-bg:rgba(242,181,58,.14); --bad-bg:rgba(242,118,107,.15); --idle-bg:rgba(255,255,255,.06);
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset; color-scheme:dark;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 32px}
+.hidden{display:none !important}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.login-box{width:100%;max-width:380px;background:var(--panel);border-radius:22px;padding:28px 22px 24px;box-shadow:var(--shadow);border:1px solid var(--line-2)}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--brand);display:grid;place-items:center;margin-bottom:16px}
+.login h1{font-size:22px;letter-spacing:-.02em;margin-bottom:4px}
+.login p.sub{color:var(--ink-3);font-size:14px;margin-bottom:20px}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.fld input{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);font-size:16px;outline:none}
+.fld input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer}
+.btn.primary{width:100%;background:var(--brand);border-color:var(--brand);color:#fff;margin-top:6px}
+.btn:disabled{opacity:.6}
+.link{background:none;border:0;color:var(--brand);font-size:14px;font-weight:500;padding:10px 0 0;cursor:pointer}
+.msg{margin-top:12px;font-size:14px;line-height:1.45;border-radius:10px;padding:10px 12px}
+.msg.err{background:var(--bad-bg);color:var(--bad)}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+
+/* topo */
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-bottom:0}
+.top h1{font-size:20px;letter-spacing:-.02em;line-height:1.15}
+.top small{display:block;font-size:12.5px;color:var(--ink-3)}
+.top .sp{flex:1}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;color:var(--ink-2)}
+.ib.spin svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* última verificação */
+.run{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:var(--ok-bg);color:var(--ok);font-size:14px;margin:6px 0 14px}
+.run i{flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 20%,transparent)}
+.run b{font-weight:600}
+.run span{color:var(--ink-2)}
+.run.warn{background:var(--warn-bg);color:var(--warn)}
+.run.bad{background:var(--bad-bg);color:var(--bad)}
+
+/* resumo */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line-2);cursor:pointer;text-align:left;box-shadow:var(--shadow)}
+.chip b{font-size:22px;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.chip span{font-size:12.5px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.chip span i{width:7px;height:7px;border-radius:50%}
+.chip.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+
+/* pendências */
+.sec{background:var(--panel);border-radius:var(--r);border:1px solid var(--line-2);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.sec>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:14px 16px;font-weight:650;cursor:pointer}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary .n{margin-left:auto;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:var(--bad);color:#fff;font-size:12.5px;display:grid;place-items:center}
+.sec>summary .n.zero{background:var(--ok)}
+.iss{border-top:1px solid var(--line-2);padding:11px 16px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.iss i{grid-row:1/span 2;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-top:6px}
+.iss b{font-size:14.5px;font-weight:600}
+.iss span{font-size:13px;color:var(--ink-3)}
+
+/* clientes */
+.cl{background:var(--panel);border-radius:var(--r);border:1px solid var(--line-2);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.cl-h{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;width:100%;border:0;background:none;text-align:left}
+.av{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;letter-spacing:.02em}
+.cl-n{flex:1;min-width:0}
+.cl-n b{display:block;font-size:15.5px;font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-n span{display:block;font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{flex:none;display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.badge i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-bad{background:var(--bad-bg);color:var(--bad)}.b-idle{background:var(--idle-bg);color:var(--ink-3)}
+.chev{flex:none;color:var(--ink-3);transition:transform .2s}
+.cl.open .chev{transform:rotate(90deg)}
+.grid{display:none;grid-auto-flow:dense;grid-template-columns:1fr 1fr;gap:1px;background:var(--line-2);border-top:1px solid var(--line-2)}
+.cl.open .grid{display:grid}
+.cell{background:var(--panel);padding:10px 12px 11px;min-width:0}
+.cell.full{grid-column:1/-1}
+.cell>span{display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell b{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:620;font-variant-numeric:tabular-nums;min-width:0}
+.cell b i{flex:none;width:8px;height:8px;border-radius:50%}
+.cell b em{font-style:normal;min-width:0;overflow-wrap:anywhere}
+.cell b u{text-decoration:none;font-weight:500;font-size:12.5px;color:var(--ink-3);margin-left:-4px}
+.cell small{display:block;font-size:12px;color:var(--ink-3);margin-top:2px;line-height:1.35}
+.cell mark{display:inline-block;padding:0 6px;margin-right:4px;border-radius:999px;font-size:11px;font-weight:650;background:var(--idle-bg);color:var(--ink-2)}
+.d-ok{background:var(--ok)}.d-warn{background:var(--warn)}.d-bad{background:var(--bad)}.d-idle,.d-err{background:var(--idle)}.d-off{background:var(--off)}
+.cell.t-bad b em{color:var(--bad)}
+.empty{text-align:center;color:var(--ink-3);padding:40px 16px;font-size:14px}
+.foot{text-align:center;color:var(--ink-3);font-size:12.5px;margin-top:18px;line-height:1.5}
+.foot button{background:none;border:0;color:var(--brand);font-size:12.5px;cursor:pointer;padding:4px}
+.skel{height:64px;border-radius:var(--r);background:linear-gradient(90deg,var(--panel) 0%,var(--panel-2) 50%,var(--panel) 100%);background-size:200% 100%;animation:sk 1.2s ease-in-out infinite;margin-bottom:12px}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+
+<!-- entrar -->
+<section class="login hidden" id="v-login">
+  <form class="login-box" id="f-login" autocomplete="on">
+    <div class="logo"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17h5l3-7 5 13 3-6h6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>Status dos Projetos</h1>
+    <p class="sub">Entre para ver o Panorama dos clientes.</p>
+    <label class="fld"><span>E-mail</span><input id="l-email" type="email" autocomplete="username" inputmode="email" required></label>
+    <label class="fld" id="l-pass-f"><span>Senha</span><input id="l-pass" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary" id="l-go" type="submit">Entrar</button>
+    <button class="link" id="l-forgot" type="button">Esqueci a senha</button>
+    <div class="msg hidden" id="l-msg"></div>
+  </form>
+</section>
+
+<!-- nova senha (link de recuperação) -->
+<section class="login hidden" id="v-reset">
+  <form class="login-box" id="f-reset">
+    <div class="logo"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17h5l3-7 5 13 3-6h6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>Nova senha</h1>
+    <p class="sub">Escolha a senha que vai usar para entrar no painel.</p>
+    <label class="fld"><span>Nova senha</span><input id="r-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn primary" type="submit" id="r-go">Salvar senha</button>
+    <div class="msg hidden" id="r-msg"></div>
+  </form>
+</section>
+
+<!-- painel -->
+<section class="hidden" id="v-app">
+  <header class="top"><div class="wrap">
+    <div><h1>Status dos Projetos</h1><small id="a-sub">Panorama</small></div>
+    <span class="sp"></span>
+    <button class="ib" id="a-ref" aria-label="Atualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  </div></header>
+  <main class="wrap" id="a-main">
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+  </main>
+</section>
+
+<script>
+(function () {
+  'use strict';
+  const CFG = window.PULSO_CONFIG || {};
+  const BASE = String(CFG.supabaseUrl || '').replace(/\/+$/, ''), KEY = CFG.publishableKey || '';
+  const SK = 'pulso-painel-sessao';
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const show = id => ['v-login', 'v-reset', 'v-app'].forEach(v => $('#' + v).classList.toggle('hidden', v !== id));
+  const msg = (el, text, kind = 'err') => { el.textContent = text; el.className = 'msg ' + kind; };
+
+  // ------------------------------------------------ sessão (login do Supabase)
+  let ses = null;
+  try { ses = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) {}
+  const saveSes = s => { ses = s; try { s ? localStorage.setItem(SK, JSON.stringify(s)) : localStorage.removeItem(SK); } catch (e) {} };
+  const authFetch = (path, body, token) => fetch(BASE + '/auth/v1/' + path, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) });
+  const keep = j => saveSes({ at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 60000, email: j.user && j.user.email });
+  async function token() {
+    if (!ses) return null;
+    if (Date.now() < ses.exp) return ses.at;
+    const r = await authFetch('token?grant_type=refresh_token', { refresh_token: ses.rt });
+    if (!r.ok) { saveSes(null); return null; }
+    keep(await r.json()); return ses.at;
+  }
+
+  // ------------------------------------------------ dados
+  let data = null, updatedAt = null, filter = 'all', openIds = null, timer = null;
+  async function load(manual) {
+    const btn = $('#a-ref'); btn.classList.add('spin');
+    try {
+      const t = await token(); if (!t) return toLogin();
+      const r = await fetch(BASE + '/rest/v1/panorama?id=eq.main&select=data,updated_at', { headers: { apikey: KEY, Authorization: 'Bearer ' + t } });
+      if (r.status === 401) { saveSes(null); return toLogin('Sua sessão expirou. Entre de novo.'); }
+      const rows = r.ok ? await r.json() : [];
+      if (!rows.length) { data = null; render(r.ok ? 'noaccess' : 'error'); return; }
+      data = rows[0].data; updatedAt = rows[0].updated_at; render();
+    } catch (e) { if (manual || !data) render('offline'); }
+    finally { setTimeout(() => btn.classList.remove('spin'), 300); }
+  }
+  function toLogin(text) { clearInterval(timer); show('v-login'); if (text) msg($('#l-msg'), text); }
+  function start() {
+    show('v-app'); load();
+    clearInterval(timer); timer = setInterval(() => { if (!document.hidden) load(); }, 60000);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ses && !$('#v-app').classList.contains('hidden')) load(); });
+  $('#a-ref').onclick = () => load(true);
+
+  // ------------------------------------------------ desenho
+  const ago = iso => { if (!iso) return 'nunca'; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); if (m < 1) return 'agora'; if (m < 60) return `há ${m} min`; const h = Math.round(m / 60); if (h < 24) return `há ${h} h`; const d = Math.round(h / 24); return `há ${d} ${d === 1 ? 'dia' : 'dias'}`; };
+  const clock = iso => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const RANK = { bad: 4, err: 2, warn: 3, idle: 1, ok: 0, off: -1 };
+  const KEYCOLS = ['site', 'gads', 'meta', 'gbal', 'mbal', 'gproj'];
+  const worst = c => { let w = 'ok', any = false; KEYCOLS.forEach(k => { const x = c.cells[k]; if (!x || x.st === 'off') return; any = true; if ((RANK[x.st] ?? 0) > (RANK[w] ?? 0)) w = x.st; }); return any ? w : 'idle'; };
+  const LBL = { ok: 'Em dia', warn: 'Atenção', bad: 'Problema', err: 'Sem leitura', idle: 'Aguardando' };
+  const grp = s => s === 'bad' ? 'bad' : s === 'warn' || s === 'err' ? 'warn' : 'ok';
+  const SHORT = { site: 'Site', gads: 'Google Ads', meta: 'Meta Ads', wfb: 'Feedback semanal', wopt: 'Otimização na conta', gday: 'Orçamento diário', gbal: 'Saldo Google Ads', mbal: 'Saldo Meta Ads', gproj: 'Projeção do mês', agreed: 'Valor combinado' };
+  function render(state) {
+    const m = $('#a-main');
+    if (state === 'noaccess') { m.innerHTML = `<div class="empty"><b>Sem dados para este e-mail.</b><br>Peça para liberar o acesso de <b>${esc(ses && ses.email || '')}</b> no Pulso (Status › engrenagem › Painel no celular), ou o Pulso ainda não enviou o Panorama.</div>${foot()}`; bindFoot(); return; }
+    if (state === 'error' || state === 'offline') { m.innerHTML = `<div class="empty">${state === 'offline' ? 'Sem conexão. Puxe para atualizar quando a internet voltar.' : 'Não consegui carregar o painel agora. Tente de novo em instantes.'}</div>${foot()}`; bindFoot(); return; }
+    const d = data; if (!d) return;
+    $('#a-sub').textContent = [d.agency, d.week].filter(Boolean).join(' · ');
+    const stale = d.lastRun && Date.now() - Date.parse(d.lastRun) > 3 * Math.max(5, d.everyMin || 15) * 60000;
+    const old = d.lastRun && Date.now() - Date.parse(d.lastRun) > 6 * 3600e3;
+    const run = !d.lastRun ? `<div class="run warn"><i></i><b>Ainda sem verificação</b></div>`
+      : `<div class="run${old ? ' bad' : stale ? ' warn' : ''}"><i></i><div><b>Última verificação ${ago(d.lastRun)}</b>${!stale && d.nextAt && Date.parse(d.nextAt) > Date.now() ? `<span> · próxima às ${clock(d.nextAt)}</span>` : stale ? `<span> · o Pulso não verifica desde ${new Date(d.lastRun).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. O computador pode estar desligado.</span>` : ''}</div></div>`;
+    const cl = d.clients || [], cnt = { ok: 0, warn: 0, bad: 0 };
+    cl.forEach(c => { c._w = worst(c); cnt[grp(c._w)]++; });
+    if (!openIds) openIds = new Set(cl.filter(c => grp(c._w) !== 'ok').map(c => c.id));
+    const chip = (k, n, l, col) => `<button class="chip${filter === k ? ' on' : ''}" data-f="${k}"><b>${n}</b><span><i style="background:${col}"></i>${l}</span></button>`;
+    const list = cl.filter(c => filter === 'all' || grp(c._w) === filter);
+    const iss = d.issues || [];
+    const cols = (d.cols || []).map(x => x[0]);
+    m.innerHTML = run
+      + `<div class="sum">${chip('ok', cnt.ok, 'em dia', 'var(--ok)')}${chip('warn', cnt.warn, 'atenção', 'var(--warn)')}${chip('bad', cnt.bad, cnt.bad === 1 ? 'problema' : 'problemas', 'var(--bad)')}</div>`
+      + `<details class="sec"${iss.length ? ' open' : ''}><summary>Pendências<span class="n${iss.length ? '' : ' zero'}">${iss.length || '✓'}</span></summary>${iss.length ? iss.map(i => `<div class="iss"><i></i><b>${esc(i.who ? i.who + ': ' : '')}${esc(i.title)}</b><span>${esc(i.detail)}${i.at ? ' · desde ' + ago(i.at).replace('há ', '') : ''}</span></div>`).join('') : '<div class="iss" style="display:block;color:var(--ink-3)">Nenhuma pendência aberta.</div>'}</details>`
+      + (list.length ? list.map(c => card(c, cols)).join('') : `<div class="empty">Nenhum cliente neste filtro.</div>`)
+      + foot();
+    m.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = filter === b.dataset.f ? 'all' : b.dataset.f; render(); });
+    m.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { const id = b.dataset.cl; openIds.has(id) ? openIds.delete(id) : openIds.add(id); b.closest('.cl').classList.toggle('open', openIds.has(id)); b.setAttribute('aria-expanded', openIds.has(id)); });
+    bindFoot();
+  }
+  function card(c, cols) {
+    const w = c._w, open = openIds.has(c.id);
+    const g = c.cells.gads, sub = g && g.st !== 'off' ? `Google Ads: ${g.t}${g.sh ? ' · ' + g.sh : ''}` : c.cells.site ? `Site: ${c.cells.site.t}` : '';
+    const cell = k => {
+      const x = c.cells[k]; if (!x) return '';
+      const full = k === 'gads' || k === 'meta';
+      const subT = x.s || '';
+      return `<div class="cell${full ? ' full' : ''} t-${x.st}"><span>${esc(SHORT[k] || k)}</span><b><i class="d-${x.st}"></i><em>${esc(x.t)}</em>${x.u ? `<u>${esc(x.u)}</u>` : ''}</b>${subT || x.d ? `<small>${x.d ? `<mark>${esc(x.d)}</mark>` : ''}${esc(subT)}</small>` : ''}</div>`;
+    };
+    // ordem pensada para o celular: o que pede ação primeiro
+    const order = ['gads', 'meta', 'site', 'gbal', 'mbal', 'gday', 'gproj', 'agreed', 'wfb', 'wopt'].filter(k => cols.includes(k));
+    const cells = order.map(cell).filter(Boolean);
+    // quantidade ímpar de quadros de meia largura: o último ocupa a linha toda
+    const half = cells.map((h, i) => [h, i]).filter(([h]) => !h.includes('class="cell full'));
+    if (half.length % 2) { const i = half[half.length - 1][1]; cells[i] = cells[i].replace('class="cell ', 'class="cell full '); }
+    return `<article class="cl${open ? ' open' : ''}"><button class="cl-h" data-cl="${esc(c.id)}" aria-expanded="${open}"><span class="av" style="background:${esc(c.color)}">${esc(c.ini)}</span><span class="cl-n"><b>${esc(c.name)}</b><span>${esc(sub)}</span></span><span class="badge b-${grp(w) === 'ok' ? (w === 'idle' ? 'idle' : 'ok') : grp(w)}"><i></i>${LBL[w] || ''}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="grid">${cells.join('')}</div></article>`;
+  }
+  const foot = () => `<p class="foot">Somente leitura · atualiza sozinho a cada minuto${updatedAt ? `<br>Enviado pelo Pulso ${ago(updatedAt)}` : ''}<br>${esc(ses && ses.email || '')} · <button id="a-out">Sair</button></p>`;
+  function bindFoot() { const b = $('#a-out'); if (b) b.onclick = async () => { try { const t = ses && ses.at; if (t) await authFetch('logout', {}, t); } catch (e) {} saveSes(null); data = null; openIds = null; toLogin(); }; }
+
+  // ------------------------------------------------ entrar / esqueci / nova senha
+  $('#f-login').onsubmit = async e => {
+    e.preventDefault();
+    const em = $('#l-email').value.trim(), pw = $('#l-pass').value, go = $('#l-go'), out = $('#l-msg');
+    out.className = 'msg hidden'; go.disabled = true; go.textContent = 'Entrando…';
+    try {
+      const r = await authFetch('token?grant_type=password', { email: em, password: pw });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return msg(out, /invalid/i.test(j.error_description || j.msg || j.error || '') ? 'E-mail ou senha incorretos.' : (j.error_description || j.msg || 'Não consegui entrar agora.'));
+      keep(j); $('#l-pass').value = ''; start();
+    } catch (err) { msg(out, 'Sem conexão. Confira a internet e tente de novo.'); }
+    finally { go.disabled = false; go.textContent = 'Entrar'; }
+  };
+  $('#l-forgot').onclick = async () => {
+    const em = $('#l-email').value.trim(), out = $('#l-msg');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return msg(out, 'Digite seu e-mail acima e toque de novo em “Esqueci a senha”.');
+    try {
+      const here = location.origin + location.pathname;
+      const r = await fetch(BASE + '/auth/v1/recover?redirect_to=' + encodeURIComponent(here), { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em }) });
+      msg(out, r.ok ? 'Se esse e-mail tiver acesso, chega um link para criar uma senha nova.' : 'Não consegui enviar agora. Tente de novo em alguns minutos.', r.ok ? 'ok' : 'err');
+    } catch (err) { msg(out, 'Sem conexão.'); }
+  };
+  $('#f-reset').onsubmit = async e => {
+    e.preventDefault();
+    const pw = $('#r-pass').value, out = $('#r-msg');
+    if (pw.length < 8) return msg(out, 'Use pelo menos 8 caracteres.');
+    try {
+      const r = await fetch(BASE + '/auth/v1/user', { method: 'PUT', headers: { apikey: KEY, Authorization: 'Bearer ' + ses.at, 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
+      if (!r.ok) return msg(out, 'O link expirou. Peça outro em “Esqueci a senha”.');
+      start();
+    } catch (err) { msg(out, 'Sem conexão.'); }
+  };
+
+  // ------------------------------------------------ início
+  if (!BASE || !KEY) { show('v-login'); msg($('#l-msg'), 'O painel ainda não foi configurado (falta o config.js do formulário).'); $('#l-go').disabled = true; return; }
+  // volta do link de recuperação de senha: #access_token=…&type=recovery
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('access_token')) {
+    keep({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: +h.get('expires_in') || 3600 });
+    history.replaceState(null, '', location.pathname);
+    if (h.get('type') === 'recovery') { show('v-reset'); return; }
+  }
+  if (ses) start(); else show('v-login');
+})();
+</script>
+</body>
+</html>
