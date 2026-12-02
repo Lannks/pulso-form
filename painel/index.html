@@ -128,24 +128,15 @@ button,input{font:inherit;color:inherit}
   <form class="login-box" id="f-login" autocomplete="on">
     <div class="logo"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17h5l3-7 5 13 3-6h6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h1>Status dos Projetos</h1>
-    <p class="sub">Entre para ver o Panorama dos clientes.</p>
-    <label class="fld"><span>E-mail</span><input id="l-email" type="email" autocomplete="username" inputmode="email" required></label>
-    <label class="fld" id="l-pass-f"><span>Senha</span><input id="l-pass" type="password" autocomplete="current-password" required></label>
-    <button class="btn primary" id="l-go" type="submit">Entrar</button>
-    <button class="link" id="l-forgot" type="button">Esqueci a senha</button>
+    <p class="sub" id="l-sub">Digite seu e-mail. Você recebe um link para entrar, sem senha.</p>
+    <label class="fld" id="l-email-f"><span>E-mail</span><input id="l-email" type="email" autocomplete="username" inputmode="email" required></label>
+    <button class="btn primary" id="l-go" type="submit">Receber link de acesso</button>
     <div class="msg hidden" id="l-msg"></div>
-  </form>
-</section>
-
-<!-- nova senha (link de recuperação) -->
-<section class="login hidden" id="v-reset">
-  <form class="login-box" id="f-reset">
-    <div class="logo"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17h5l3-7 5 13 3-6h6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <h1>Nova senha</h1>
-    <p class="sub">Escolha a senha que vai usar para entrar no painel.</p>
-    <label class="fld"><span>Nova senha</span><input id="r-pass" type="password" autocomplete="new-password" minlength="8" required></label>
-    <button class="btn primary" type="submit" id="r-go">Salvar senha</button>
-    <div class="msg hidden" id="r-msg"></div>
+    <div class="hidden" id="l-code-f" style="margin-top:16px">
+      <label class="fld"><span>Ou digite o código do e-mail</span><input id="l-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="código de 6 dígitos"></label>
+      <button class="btn" id="l-code-go" type="button" style="width:100%">Entrar com o código</button>
+      <button class="link" id="l-again" type="button">Usar outro e-mail</button>
+    </div>
   </form>
 </section>
 
@@ -169,7 +160,7 @@ button,input{font:inherit;color:inherit}
   const SK = 'pulso-painel-sessao';
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const show = id => ['v-login', 'v-reset', 'v-app'].forEach(v => $('#' + v).classList.toggle('hidden', v !== id));
+  const show = id => ['v-login', 'v-app'].forEach(v => $('#' + v).classList.toggle('hidden', v !== id));
   const msg = (el, text, kind = 'err') => { el.textContent = text; el.className = 'msg ' + kind; };
 
   // ------------------------------------------------ sessão (login do Supabase)
@@ -177,7 +168,8 @@ button,input{font:inherit;color:inherit}
   try { ses = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) {}
   const saveSes = s => { ses = s; try { s ? localStorage.setItem(SK, JSON.stringify(s)) : localStorage.removeItem(SK); } catch (e) {} };
   const authFetch = (path, body, token) => fetch(BASE + '/auth/v1/' + path, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) });
-  const keep = j => saveSes({ at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 60000, email: j.user && j.user.email });
+  const jwtEmail = t => { try { return JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || ''; } catch (e) { return ''; } };
+  const keep = j => saveSes({ at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 60000, email: (j.user && j.user.email) || jwtEmail(j.access_token) });
   async function token() {
     if (!ses) return null;
     if (Date.now() < ses.exp) return ses.at;
@@ -264,47 +256,49 @@ button,input{font:inherit;color:inherit}
   function bindFoot() { const b = $('#a-out'); if (b) b.onclick = async () => { try { const t = ses && ses.at; if (t) await authFetch('logout', {}, t); } catch (e) {} saveSes(null); data = null; openIds = null; toLogin(); }; }
 
   // ------------------------------------------------ entrar / esqueci / nova senha
+  const here = () => location.origin + location.pathname;
+  const emailOk = em => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);
   $('#f-login').onsubmit = async e => {
     e.preventDefault();
-    const em = $('#l-email').value.trim(), pw = $('#l-pass').value, go = $('#l-go'), out = $('#l-msg');
-    out.className = 'msg hidden'; go.disabled = true; go.textContent = 'Entrando…';
+    const em = $('#l-email').value.trim().toLowerCase(), go = $('#l-go'), out = $('#l-msg');
+    if (!emailOk(em)) return msg(out, 'Digite um e-mail válido.');
+    out.className = 'msg hidden'; go.disabled = true; go.textContent = 'Enviando…';
     try {
-      const r = await authFetch('token?grant_type=password', { email: em, password: pw });
+      // create_user:false = só entra quem foi liberado no Pulso
+      const r = await fetch(BASE + '/auth/v1/otp?redirect_to=' + encodeURIComponent(here()), { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em, create_user: false }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) return msg(out, /invalid/i.test(j.error_description || j.msg || j.error || '') ? 'E-mail ou senha incorretos.' : (j.error_description || j.msg || 'Não consegui entrar agora.'));
-      keep(j); $('#l-pass').value = ''; start();
+      if (!r.ok) {
+        const t = String(j.msg || j.error_description || j.message || j.error || '');
+        return msg(out, /signup|not allowed|not found|otp_disabled/i.test(t) ? 'Esse e-mail não tem acesso. Libere ele no Pulso (Status › engrenagem › Painel no celular).' : /rate|seconds|security purposes/i.test(t) ? 'Aguarde um minuto antes de pedir outro link.' : 'Não consegui enviar o link agora. Tente de novo em instantes.');
+      }
+      try { localStorage.setItem(SK + '-email', em); } catch (x) {}
+      msg(out, `Pronto! Abra o e-mail que enviamos para ${em} e toque no link para entrar.`, 'ok');
+      $('#l-code-f').classList.remove('hidden');
     } catch (err) { msg(out, 'Sem conexão. Confira a internet e tente de novo.'); }
-    finally { go.disabled = false; go.textContent = 'Entrar'; }
+    finally { go.disabled = false; go.textContent = 'Receber link de novo'; }
   };
-  $('#l-forgot').onclick = async () => {
-    const em = $('#l-email').value.trim(), out = $('#l-msg');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return msg(out, 'Digite seu e-mail acima e toque de novo em “Esqueci a senha”.');
+  $('#l-code-go').onclick = async () => {
+    const em = $('#l-email').value.trim().toLowerCase(), code = $('#l-code').value.replace(/\D/g, ''), out = $('#l-msg');
+    if (code.length < 6) return msg(out, 'Digite o código que veio no e-mail.');
     try {
-      const here = location.origin + location.pathname;
-      const r = await fetch(BASE + '/auth/v1/recover?redirect_to=' + encodeURIComponent(here), { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em }) });
-      msg(out, r.ok ? 'Se esse e-mail tiver acesso, chega um link para criar uma senha nova.' : 'Não consegui enviar agora. Tente de novo em alguns minutos.', r.ok ? 'ok' : 'err');
+      const r = await authFetch('verify', { type: 'email', email: em, token: code });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.access_token) return msg(out, 'Código inválido ou vencido. Peça outro link.');
+      keep(j); start();
     } catch (err) { msg(out, 'Sem conexão.'); }
   };
-  $('#f-reset').onsubmit = async e => {
-    e.preventDefault();
-    const pw = $('#r-pass').value, out = $('#r-msg');
-    if (pw.length < 8) return msg(out, 'Use pelo menos 8 caracteres.');
-    try {
-      const r = await fetch(BASE + '/auth/v1/user', { method: 'PUT', headers: { apikey: KEY, Authorization: 'Bearer ' + ses.at, 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
-      if (!r.ok) return msg(out, 'O link expirou. Peça outro em “Esqueci a senha”.');
-      start();
-    } catch (err) { msg(out, 'Sem conexão.'); }
-  };
+  $('#l-again').onclick = () => { $('#l-code-f').classList.add('hidden'); $('#l-msg').className = 'msg hidden'; $('#l-go').textContent = 'Receber link de acesso'; $('#l-email').focus(); };
+  try { const em = localStorage.getItem(SK + '-email'); if (em) $('#l-email').value = em; } catch (x) {}
 
   // ------------------------------------------------ início
   if (!BASE || !KEY) { show('v-login'); msg($('#l-msg'), 'O painel ainda não foi configurado (falta o config.js do formulário).'); $('#l-go').disabled = true; return; }
-  // volta do link de recuperação de senha: #access_token=…&type=recovery
+  // volta do link do e-mail: #access_token=…&refresh_token=… (ou #error=… se o link venceu)
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('access_token')) {
     keep({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: +h.get('expires_in') || 3600 });
     history.replaceState(null, '', location.pathname);
-    if (h.get('type') === 'recovery') { show('v-reset'); return; }
   }
+  if (h.get('error')) { history.replaceState(null, '', location.pathname); show('v-login'); msg($('#l-msg'), 'Esse link já foi usado ou venceu. Peça um novo abaixo.'); return; }
   if (ses) start(); else show('v-login');
 })();
 </script>
